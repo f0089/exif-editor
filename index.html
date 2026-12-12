@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="shortcut icon" href="favicon.ico">
-<meta name="build" content="20261212083247">
+<meta name="build" content="20261212084709">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -492,6 +492,7 @@ html.embed .wrap{max-width:none;padding:12px 14px 16px}
 .rs-emb{display:none;gap:10px;flex-wrap:wrap}
 html.embed .rs-emb{display:flex}
 .rs-emb .btn{flex:1 1 150px}
+.rs-emb #rsApply{flex:1 1 100%;white-space:nowrap}
 #rsWait{display:none;padding:46px 10px;text-align:center;color:var(--muted);font-weight:600}
 html.embed #rsWait{display:block}
 html.embed #rsWait[hidden]{display:none}
@@ -730,7 +731,7 @@ html.embed .rs-save{position:sticky;bottom:-1px;z-index:6;margin-top:0;padding:1
         <div class="rs-save">
           <button type="button" class="btn accent" id="rsSave" disabled><svg class="i lg" aria-hidden="true"><use href="#i-resize"/></svg><span id="rsSaveTxt">Foto wählen</span></button>
           <button type="button" class="btn" id="rsSaveAll" hidden></button>
-          <div class="rs-emb"><button type="button" class="btn accent" id="rsDl" disabled><svg class="i lg" aria-hidden="true"><use href="#i-resize"/></svg>Herunterladen</button><button type="button" class="btn" id="rsCp" disabled><svg class="i lg" aria-hidden="true"><use href="#i-copy"/></svg>Kopieren</button></div>
+          <div class="rs-emb"><button type="button" class="btn accent" id="rsApply" disabled><svg class="i lg" aria-hidden="true"><use href="#i-check"/></svg>Im Datensatz speichern</button><button type="button" class="btn" id="rsDl" disabled><svg class="i lg" aria-hidden="true"><use href="#i-save"/></svg>Herunterladen</button><button type="button" class="btn" id="rsCp" disabled><svg class="i lg" aria-hidden="true"><use href="#i-copy"/></svg>Kopieren</button></div>
           <div class="rs-stat" id="rsStat" aria-live="polite"></div>
         </div>
       </div>
@@ -2150,7 +2151,7 @@ function calc(){
 function renderView(){
   const f=files[cur], has=!!f;
   q('#rsDrop').hidden=has; q('#rsView').hidden=!has;
-  q('#rsSave').disabled=!has||busy; q('#rsDl').disabled=q('#rsCp').disabled=!has||busy;
+  q('#rsSave').disabled=!has||busy; q('#rsApply').disabled=q('#rsDl').disabled=q('#rsCp').disabled=!has||busy;
   const all=q('#rsSaveAll'); all.hidden=files.length<2; all.textContent='Alle '+files.length+' Fotos speichern';
   if(!has){ q('#rsSaveTxt').textContent='Foto wählen'; q('#rsStat').textContent=''; q('#rsStat').classList.remove('ok'); return; }
   const {W,H,mode}=target(f), cv=q('#rsCv');
@@ -2237,13 +2238,13 @@ function init(){
       }
     });
     const send=async action=>{ const f=files[cur]; if(!f||busy||!target) return; busy=true; const st=q('#rsStat'); st.classList.remove('ok'); st.textContent='Wird erzeugt …';
-      q('#rsDl').disabled=q('#rsCp').disabled=true;
+      q('#rsApply').disabled=q('#rsDl').disabled=q('#rsCp').disabled=true;
       try{ const r=await encode(f); const blob=new Blob([r.bytes],{type:r.type});
         window.parent.postMessage({type:'exif-result',action,blob,name:outName(f,r),w:r.W,h:r.H},target);
-        st.textContent=(action==='copy'?'Kopiert: ':'Heruntergeladen: ')+r.W+' × '+r.H+' px · '+fmtSize(r.bytes.length); st.classList.add('ok'); }
+        st.textContent=(action==='copy'?'Kopiert: ':action==='save'?'Gespeichert: ':'Heruntergeladen: ')+r.W+' × '+r.H+' px · '+fmtSize(r.bytes.length); st.classList.add('ok'); }
       catch(err){ st.textContent=err.message||'Fehler'; }
-      busy=false; q('#rsDl').disabled=q('#rsCp').disabled=!files.length; };
-    q('#rsDl').onclick=()=>send('download'); q('#rsCp').onclick=()=>send('copy');
+      busy=false; q('#rsApply').disabled=q('#rsDl').disabled=q('#rsCp').disabled=!files.length; };
+    q('#rsApply').onclick=()=>send('save'); q('#rsDl').onclick=()=>send('download'); q('#rsCp').onclick=()=>send('copy');
     try{ window.parent.postMessage({type:'exif-ready'},'*'); }catch(e){}
   }
   /* ---------- Ansichten (Reiter) ---------- */
