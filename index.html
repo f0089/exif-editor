@@ -199,8 +199,8 @@ table.ex tr.same td.arr::before{display:none}
 .main.land #stage{height:clamp(380px,56vh,600px)}
 @media (min-width:1241px){
  header{height:44px}
- .wrap:has(.main:not(.land) #stageCard:not([hidden])) header{padding-left:calc(var(--col) + 20px)}
- .wrap:has(.main:not(.land) #stageCard:not([hidden])) .stage-card{margin-top:-56px}
+ body:not([data-view=size]) .wrap:has(.main:not(.land) #stageCard:not([hidden])) :is(header,.tabs){padding-left:calc(var(--col) + 20px)}
+ body:not([data-view=size]) .wrap:has(.main:not(.land) #stageCard:not([hidden])) .stage-card{margin-top:-127px}
  .main:not(.land) #stage{height:clamp(400px,calc(100vh - 52px),920px)}
 }
 @media (max-width:1240px){
