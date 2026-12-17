@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="shortcut icon" href="favicon.ico">
-<meta name="build" content="20261212093539">
+<meta name="build" content="20261217134534">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -409,6 +409,8 @@ table.ex td.new .was{display:none}
 .exleg .gd{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
 
 /* ---------- Karte „Größe & Format“ (eigenständig) ---------- */
+.check.same{align-items:flex-start;gap:9px}.check.same span{display:flex;flex-direction:column;line-height:1.3;font-weight:650}.check.same small{font-weight:450;color:var(--muted);font-size:11.5px;margin-top:1px}
+#bAll.multi{height:48px;font-weight:700}
 .rs{padding:20px}
 .rs-head{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:16px}
 .rs-head h2{margin:0;font-size:18px;letter-spacing:-.015em;font-weight:750;display:flex;align-items:center;gap:9px}
@@ -620,6 +622,7 @@ html.embed .rs-save{position:sticky;bottom:-1px;z-index:6;margin-top:0;padding:1
         </div>
         <select id="preset" hidden aria-hidden="true" tabindex="-1"><option value="">– Handy wählen –</option></select>
         <label class="check"><input type="checkbox" id="allTog"> Für alle Fotos (Handy, Format, Würfeln)</label>
+        <label class="check same" id="sameLbl" title="Alle geladenen Fotos bekommen genau dieselben EXIF-Daten: Handy, Datum, Uhrzeit, GPS, Belichtung und Format. Jede Änderung gilt sofort für alle."><input type="checkbox" id="sameTog"> <span>Gleiche EXIF-Daten für alle Fotos<small id="sameSub">Handy, Datum, GPS, Belichtung – identisch, jede Datei bleibt getrennt</small></span></label>
         <div class="qrow"><button type="button" class="fc qs on" id="qDate" aria-pressed="true" title="Datum und Uhrzeit in die Datei schreiben"><span class="fl">Datum &amp; Zeit</span><i class="sw" aria-hidden="true"></i></button><button type="button" class="fc qs on" id="qGps" aria-pressed="true" title="GPS-Daten in die Datei schreiben"><span class="fl">GPS-Daten</span><i class="sw" aria-hidden="true"></i></button></div>
         <div class="fnbox"><label for="fileName">Dateiname beim Speichern</label>
           <div class="fnrow"><input id="fileName" type="text" autocomplete="off" spellcheck="false" aria-label="Dateiname"><span class="fnext" id="fileExt">.jpg</span></div>
@@ -1234,6 +1237,11 @@ const toLocal=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T
 function setNow(v,d){ d=d||new Date(); v.dateOriginal=toLocal(d); const o=-d.getTimezoneOffset(); v.offset=(o>=0?'+':'-')+pad(Math.floor(Math.abs(o)/60))+':'+pad(Math.abs(o)%60); }
 function toast(msg,err){ const t=$('#toast'); t.textContent=msg; t.style.background=err?'var(--warn)':''; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2600); }
 const allMode=()=>$('#allTog').checked;
+const sameMode=()=>$('#sameTog').checked;
+/* „Gleiche EXIF-Daten“: die Werte des gerade gewählten Fotos gelten für alle; Ausschnitt, Drehung und Dateiname bleiben je Foto eigen */
+const cloneVals=v=>{ try{ return structuredClone(v); }catch(e){ return JSON.parse(JSON.stringify(v)); } };
+function syncSame(){ if(!sameMode()||files.length<2||cur<0||!files[cur]) return; const src=files[cur];
+  files.forEach(f=>{ if(f===src) return; f.vals=cloneVals(src.vals); f.crop.fmt=src.crop.fmt; f.crop.tier=src.crop.tier; }); }
 const targets=()=>allMode()?files:[files[cur]];
 function seg(id){ const el=$('#'+id); return { get:()=>el.querySelector('.on')?.dataset.v, set:v=>el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)) }; }
 /* Stufen: Qualität nach Preisklasse. Belegt durch echte Dateien: Flaggschiffe Q95–97, Einsteiger-Handys deutlich niedriger (Galaxy J3 ≈ 86, Oppo R7 Plus ≈ 78) */
@@ -1253,7 +1261,7 @@ CITIES.forEach((c,i)=>{ const o=document.createElement('option'); o.value='city:
 { const t=new Date(), f=new Date(+t-730*864e5), ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; $('#rFrom').value=ds(f); $('#rTo').value=ds(t); }
 
 // Einstellungen merken
-const PREF_IDS=['fillMode','rDev','rExp','rGps','rDate','rSeries','rLoc','rBrand','fmtOn','fRotate','nowOnLoad','stripXmp','stripAll','allTog','nameStyle'];
+const PREF_IDS=['fillMode','rDev','rExp','rGps','rDate','rSeries','rLoc','rBrand','fmtOn','fRotate','nowOnLoad','stripXmp','stripAll','allTog','sameTog','nameStyle'];
 function savePrefs(){ try{ const p={plat:plat.get()}; PREF_IDS.forEach(id=>{ const el=$('#'+id); p[id]=el.type==='checkbox'?el.checked:el.value; }); localStorage.setItem('exifEditorPrefs2',JSON.stringify(p)); }catch(e){} }
 try{ const p=JSON.parse(localStorage.getItem('exifEditorPrefs2')||'null'); if(p){ if(p.plat) plat.set(p.plat); PREF_IDS.forEach(id=>{ if(id in p){ const el=$('#'+id); if(el.type==='checkbox') el.checked=!!p[id]; else el.value=p[id]; } }); } }catch(e){}
 function syncOpts(){ filterModels(); $('#brandWrap').style.visibility=plat.get()==='ios'?'hidden':'visible'; $('#rFrom').disabled=$('#rTo').disabled=!$('#rDate').checked; savePrefs(); }
@@ -1565,12 +1573,13 @@ function renderStrip(){
   st.querySelector('.th.sel')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function render(){
+  syncSame();
   renderStrip();
   const has=cur>=0&&!!files[cur];
   $('#empty').hidden=has; $('#emptyCard').hidden=has; $('#stageCard').hidden=!has; $('#infoCard').hidden=!has; $('#studio').hidden=!has; $('#toolbar').hidden=!has; $('#exifCard').hidden=!has; $('#fmtbar').hidden=!has; $('#hero').hidden=!has; $('#models').hidden=!has;
   $$('#models .m').forEach(b=>b.disabled=!has);
   [...$$('[data-f]'),$('#preset'),$('#bRand'),$('#nowBtn'),$('#gpsClear'),$('#resetBtn'),$('#bSave'),$('#fileName'),$('#nameStyle')].forEach(el=>el.disabled=!has);
-  $('#bAll').hidden=files.length<2; $('#bCopy').disabled=!has;
+  $('#bAll').hidden=files.length<2; $('#bAll').classList.toggle('multi',files.length>1); $('#bAll').classList.toggle('accent',files.length>1); if(!busy&&files.length>1) $('#bAll').textContent=files.length===2?'Beide Fotos speichern (2 getrennte Dateien)':`Alle ${files.length} Fotos speichern (getrennte Dateien)`; $('#bCopy').disabled=!has;
   if (!has) return;
   const f=files[cur];
   $$('[data-f]').forEach(el=>{ el.value=f.vals[el.name]??''; });
@@ -1581,7 +1590,7 @@ function render(){
   keys.forEach(k=>{ const tr=document.createElement('tr'), a=document.createElement('td'), b=document.createElement('td'); a.textContent=TAGNAMES[k]; b.textContent=fmtVal(f.tags[k]); tr.append(a,b); tb.appendChild(tr); });
   refresh();
 }
-function refresh(){ const f=files[cur]; if(!f) return;
+function refresh(){ const f=files[cur]; if(!f) return; syncSame();
   $$('.fmt').forEach(b=>b.classList.toggle('on',b.dataset.f===f.crop.fmt));
   $('#zoom').value=f.crop.z; syncAng(f); const fmtOn=$('#fmtOn').checked; $('#fmtbar').style.opacity=fmtOn?1:.4;
   const v=f.vals, pl=nearCity(v); $('#placeName').textContent=pl||'kein GPS';
@@ -1701,9 +1710,9 @@ function randOpts(){ const fr=new Date($('#rFrom').value+'T00:00:00'), to=new Da
 const clean=v=>{ delete v._scene; delete v._ev; return v; };
 const wrongPlat=(f,o)=>{ const p=presetForVals(f.vals); if(!p) return true; return o.platform==='ios'?p.g!=='Apple':o.platform==='android'?p.g==='Apple':false; };
 function doRandom(){
-  const o=randOpts(), T=targets(); if(!(o.dev||o.date||o.exp||o.gps)){ toast('Unter Optionen mindestens einen Bereich aktivieren',true); return; }
+  const o=randOpts(), T=sameMode()?[files[cur]]:targets(); if(!(o.dev||o.date||o.exp||o.gps)){ toast('Unter Optionen mindestens einen Bereich aktivieren',true); return; }
   if (T.length===1 || !$('#rSeries').checked){ let last; T.forEach(f=>{ last=randomVals(f.vals,{...o,dev:o.dev||wrongPlat(f,o)}); f.vals=clean(last.vals); });
-    render(); toast(T.length===1?`${[last.preset?.n,last.city?.n].filter(Boolean).join(' · ')}`:`${T.length} Fotos gewürfelt`); return; }
+    render(); toast(T.length===1?`${[last.preset?.n,last.city?.n].filter(Boolean).join(' · ')}${sameMode()&&files.length>1?' – für alle '+files.length+' Fotos':''}`:`${T.length} Fotos gewürfelt`); return; }
   let ds=null;
   if(!o.date){ const lv=T[T.length-1].vals; let t=lv.dateOriginal?new Date(lv.dateOriginal):new Date(); if(isNaN(t)) t=new Date();
     ds=[t]; for(let i=T.length-2;i>=0;i--){ t=new Date(+t-(Math.random()<0.75?ri(8,240):ri(240,1500))*1000); ds.unshift(t); } }
@@ -1718,6 +1727,7 @@ function doRandom(){
   T.forEach(f=>clean(f.vals)); render(); toast(`Serie mit ${T.length} Fotos: ${[first.preset?.n,first.city?.n].filter(Boolean).join(' · ')}`);
 }
 $('#bRand').onclick=()=>{ if(files.length) doRandom(); };
+$('#sameTog').addEventListener('change',()=>{ if(!files.length) return; if(sameMode()&&files.length>1){ render(); toast(`Alle ${files.length} Fotos haben jetzt dieselben EXIF-Daten`); } else if(files.length>1) toast('Fotos wieder einzeln bearbeitbar'); });
 
 /* ---------- Speichern ---------- */
 const mkCanvas=(w,h)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; };
@@ -1915,10 +1925,10 @@ function syncSaveLabel(){ $('#bSaveTxt').textContent=$('#stripAll').checked?'Met
 $('#stripAll').addEventListener('change',syncSaveLabel); syncSaveLabel();
 $('#bSave').onclick=()=>{ const f=files[cur]; if(!f||busy) return; busy=true; const btn=$('#bSave'); btn.disabled=true; $('#bSaveTxt').textContent='EXIF wird geschrieben …';
   (async()=>{ try{ const name=finalName(f), bytes=await renderFile(f); await saveBlob(name,bytes,'image/jpeg'); const ok=checkSaved(bytes,name); toast(ok?'Gespeichert: '+name:'Keine EXIF-Daten in der Datei',!ok); flashSaved(ok); }catch(e){ toast('Fehler: '+e.message,true); flashSaved(false); } finally{ busy=false; btn.disabled=false; } })(); };
-$('#bAll').onclick=()=>{ if(files.length>1) guarded($('#bAll'),'…',async()=>{ const used=new Set(); let okN=0;
+$('#bAll').onclick=()=>{ if(files.length>1) guarded($('#bAll'),'…',async()=>{ const used=new Set(), sigs=[]; let okN=0;
   for(let i=0;i<files.length;i++){ const f=files[i]; $('#bAll').textContent=`${i+1}/${files.length}`; let n=finalName(f), k=1; while(used.has(n.toLowerCase())) n=finalName(f).replace(/\.jpg$/i,m=>`_${k++}${m}`); used.add(n.toLowerCase());
-    const bytes=await renderFile(f); await saveBlob(n,bytes,'image/jpeg'); if(checkSaved(bytes,n)) okN++; await new Promise(r=>setTimeout(r,350)); }
-  const st=$('#saveStat'); st.hidden=false; st.classList.toggle('bad',okN<files.length); st.innerHTML=`<b>✓ ${okN} von ${files.length} Fotos gespeichert</b><br>EXIF-Daten in jeder Datei geprüft.`; }); };
+    const bytes=await renderFile(f); await saveBlob(n,bytes,'image/jpeg'); if(checkSaved(bytes,n)) okN++; { const v=tagsToVals(readBack(bytes)); sigs.push(JSON.stringify(['make','model','software','dateOriginal','subsec','offset','lat','lon','alt','exposure','iso','fnumber','focal','focal35','lensModel'].map(k=>v[k]??''))); } await new Promise(r=>setTimeout(r,350)); }
+  const st=$('#saveStat'); st.hidden=false; st.classList.toggle('bad',okN<files.length); const same=sigs.length>1&&sigs.every(x=>x===sigs[0]); st.innerHTML=`<b>✓ ${okN} von ${files.length} Fotos gespeichert</b><br>EXIF-Daten in jeder Datei geprüft.${sameMode()?(same?' Alle Dateien tragen dieselben EXIF-Daten (Handy, Datum, GPS, Belichtung).':' <b>Achtung: Die Dateien unterscheiden sich in den EXIF-Daten.</b>'):''}`; }); };
 $('#bAll').addEventListener('click',()=>{});
 // Kopieren: Zwischenablage kennt nur PNG – das Bild wird so übertragen, wie es gespeichert würde (ohne EXIF)
 $('#bCopy').onclick=()=>{ const f=files[cur]; if(!f||busy) return;
