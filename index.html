@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="shortcut icon" href="favicon.ico">
-<meta name="build" content="20261217220943">
+<meta name="build" content="20261217222141">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -537,12 +537,29 @@ html.embex.exmulti #bSave{display:none!important}
 html.embex #exMore{display:flex;width:100%;justify-content:center;margin-top:8px}
 @media (max-width:760px){
   html.embex .main{grid-template-columns:minmax(0,1fr)}
-  html.embex .stage-card{display:none!important}
-  html.embex .info-card{grid-column:1!important;grid-row:1!important}
-  html.embex .side{grid-column:1!important;grid-row:2!important}
+  /* Handy: Vorschau mit Handy-Grafik oben, darunter Angaben und Einstellungen */
+  html.embex .wrap{padding:8px 8px 10px}
+  html.embex .stage-card{display:flex!important;grid-column:1!important;grid-row:1!important;padding:4px;border-radius:16px}
+  html.embex #stage{height:clamp(250px,42vh,360px)}
+  html.embex .info-card{grid-column:1!important;grid-row:2!important;padding:12px 14px 14px}
+  html.embex .side{grid-column:1!important;grid-row:3!important;padding:12px 14px 14px}
+  html.embex .spec{display:none}
 }
 </style>
 <script>if(/embed/.test(location.hash)){ document.documentElement.classList.add('embed'); if(/(^|&)ex(&|$)/.test(location.hash.slice(1))) document.documentElement.classList.add('embex'); }</script>
+<script>
+/* Hell/Dunkel von Master übernehmen (?theme=dark|light); ohne Angabe gilt wie bisher die Einstellung des Geräts */
+(function(){
+  var m=/[?&]theme=(dark|light)/.exec(location.search), T=m?m[1]:null;
+  window.FORCED_THEME=T;
+  window.isDark=function(){ return T?T==='dark':matchMedia('(prefers-color-scheme: dark)').matches; };
+  if(!T) return;
+  document.documentElement.style.colorScheme=T;
+  (function walk(list){ for(var i=0;i<list.length;i++){ var r=list[i];
+    if(r.type===4 && r.media && /prefers-color-scheme/.test(r.media.mediaText)){ var dark=/prefers-color-scheme:\s*dark/.test(r.media.mediaText); r.media.mediaText=(dark===(T==='dark'))?'all':'not all'; }
+    else if(r.cssRules && r.cssRules.length) walk(r.cssRules); } })(function(){ var a=[]; for(var i=0;i<document.styleSheets.length;i++){ try{ a.push.apply(a,document.styleSheets[i].cssRules); }catch(e){} } return a; }());
+})();
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1594,7 +1611,7 @@ function drawStage(){
   const gl=x.createLinearGradient(scx,scy,scx+u*.9,scy+sh*.55); gl.addColorStop(0,'rgba(255,255,255,.12)'); gl.addColorStop(.5,'rgba(255,255,255,.02)'); gl.addColorStop(.52,'rgba(255,255,255,0)'); x.fillStyle=gl; x.fillRect(scx,scy,u,sh);
   x.restore();
   x.restore();
-  x.font=`500 12px ${FF}`; x.fillStyle=matchMedia('(prefers-color-scheme: dark)').matches?'rgba(255,255,255,.45)':'rgba(20,22,40,.45)'; x.textAlign='center'; x.textBaseline='alphabetic'; x.fillText(CW<520?'Ziehen · Mausrad zoomt':'Foto im Sucher ziehen · Mausrad zoomt · Doppelklick zentriert',CW/2,CH-10); x.textAlign='start';
+  x.font=`500 12px ${FF}`; x.fillStyle=isDark()?'rgba(255,255,255,.45)':'rgba(20,22,40,.45)'; x.textAlign='center'; x.textBaseline='alphabetic'; x.fillText(CW<520?'Ziehen · Mausrad zoomt':'Foto im Sucher ziehen · Mausrad zoomt · Doppelklick zentriert',CW/2,CH-10); x.textAlign='start';
 }
 let drag=null;
 stage.addEventListener('pointerdown',e=>{ if(!view) return; drag={x:e.clientX,y:e.clientY}; stage.setPointerCapture(e.pointerId); stage.classList.add('drag'); });
