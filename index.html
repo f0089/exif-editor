@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="shortcut icon" href="favicon.ico">
-<meta name="build" content="20261217220109">
+<meta name="build" content="20261217220943">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -516,7 +516,7 @@ html.embex .save:has(#bSave){position:sticky;bottom:-1px;z-index:6;padding:10px 
 
 /* Master-Fenster (embex): nur das Nötigste – links Handy-Vorschau, rechts Würfeln, Schalter, Dateiname und Speichern. Alles Weitere unter „Weitere Einstellungen“ */
 html.embex .wrap{padding:10px 12px 12px}
-html.embex .main{display:grid!important;grid-template-columns:230px minmax(0,1fr) minmax(0,.95fr);gap:14px;align-items:start}
+html.embex .main{display:grid!important;grid-template-columns:262px minmax(0,1fr) minmax(0,.95fr);gap:14px;align-items:start}
 html.embex .stage-card{grid-column:1!important;position:static;padding:10px;box-shadow:none}
 html.embex .main>*{grid-row:1!important}
 html.embex .info-card{grid-column:2!important;padding:14px 16px 16px;gap:8px;box-shadow:none}
@@ -1501,8 +1501,9 @@ function drawStage(){
   if(stage.width!==Math.round(CW*dpr)||stage.height!==Math.round(CH*dpr)){ stage.width=Math.round(CW*dpr); stage.height=Math.round(CH*dpr); }
   const x=stage.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,CW,CH);
   const o=outInfo(f), pv=f.prev, fm=FMTS[f.crop.fmt], land=!fm.portrait&&fm.ratio!=='1:1', st=$('#studio');
-  st.classList.toggle('flat',!$('#fmtOn').checked||viewSeg.get()==='photo'); st.classList.toggle('land',land); document.querySelector('.main').classList.toggle('land',land);
-  if(!$('#fmtOn').checked){ const s=Math.min((CW-40)/pv.width,(CH-40)/pv.height); x.save(); x.translate(CW/2,CH/2); x.rotate((f.ang||0)*Math.PI/180); x.drawImage(pvq(f),-pv.width*s/2,-pv.height*s/2,pv.width*s,pv.height*s); x.restore(); view=null; return; }
+  const fmtV=$('#fmtOn').checked||EMBEX; /* im Master-Fenster zeigt die Vorschau immer das Handy, gespeichert wird trotzdem unverändert */
+  st.classList.toggle('flat',!fmtV||viewSeg.get()==='photo'); st.classList.toggle('land',land); document.querySelector('.main').classList.toggle('land',land);
+  if(!fmtV){ const s=Math.min((CW-40)/pv.width,(CH-40)/pv.height); x.save(); x.translate(CW/2,CH/2); x.rotate((f.ang||0)*Math.PI/180); x.drawImage(pvq(f),-pv.width*s/2,-pv.height*s/2,pv.width*s,pv.height*s); x.restore(); view=null; return; }
   if(viewSeg.get()==='photo'){ drawPlain(x,CW,CH,f,o); return; }
 
   // Ziel-Gerät und Übergangsanimation
