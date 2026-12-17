@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="shortcut icon" href="favicon.ico">
-<meta name="build" content="20261217140620">
+<meta name="build" content="20261217220109">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -507,12 +507,40 @@ html.embed .rs-save{position:sticky;bottom:-1px;z-index:6;margin-top:0;padding:1
 html.embed.embex #vExif{display:block!important}
 html.embed.embex #vSize{display:none!important}
 html.embex #emptyCard,html.embex #fmtbar,html.embex .tiergrp,html.embex #toolbar,html.embex #qCard,html.embex #out,html.embex #saveRow2,html.embex #bAll~p.muted,html.embex #pasteBtn,html.embex #addBtn,html.embex #pasteBtn2{display:none!important}
-html.embex #viewSeg,html.embex #stageCard{display:none!important}
+html.embex #viewSeg{display:none!important}
 html.embex .opts label.check:has(#fmtOn),html.embex .opts label.check:has(#fRotate),html.embex .opts label:has(#fillMode){display:none}
 #exWait{display:none;padding:46px 10px;text-align:center;color:var(--muted);font-weight:600}
 html.embex #exWait{display:block}
 html.embex #exWait[hidden]{display:none}
 html.embex .save:has(#bSave){position:sticky;bottom:-1px;z-index:6;padding:10px 0 4px;background:var(--panel)}
+
+/* Master-Fenster (embex): nur das Nötigste – links Handy-Vorschau, rechts Würfeln, Schalter, Dateiname und Speichern. Alles Weitere unter „Weitere Einstellungen“ */
+html.embex .wrap{padding:10px 12px 12px}
+html.embex .main{display:grid!important;grid-template-columns:230px minmax(0,1fr) minmax(0,.95fr);gap:14px;align-items:start}
+html.embex .stage-card{grid-column:1!important;position:static;padding:10px;box-shadow:none}
+html.embex .main>*{grid-row:1!important}
+html.embex .info-card{grid-column:2!important;padding:14px 16px 16px;gap:8px;box-shadow:none}
+html.embex .side{grid-column:3!important;padding:14px 16px 16px;gap:12px;box-shadow:none}
+html.embex .info-card .strip,html.embex .hero-r,html.embex #qCard{display:none!important}
+html.embex .info-card .models{margin:-4px -10px -2px;padding:5px 10px}
+html.embex .hero h2{font-size:18px}
+html.embex .spec{gap:8px}
+html.embex .spec .sp{padding:8px 11px 9px;border-radius:14px;row-gap:5px}
+html.embex .spec .sp b{font-size:14px}
+html.embex .spec .sp .ico{width:22px;height:22px;border-radius:7px}
+html.embex .spec .sp .ico .i{width:12px;height:12px}
+html.embex .side h3{margin:0 0 8px}
+html.embex .side label.check:has(#allTog),html.embex #sameLbl,html.embex #nameStyle,html.embex .side>div:has(.save)>p.muted{display:none!important}
+html.embex:not(.exmore) .side>div:nth-of-type(n+3),html.embex:not(.exmore) .side>details,html.embex:not(.exmore) #exifCard{display:none!important}
+html.embex.exmulti #bSave{display:none!important}
+#exMore{display:none}
+html.embex #exMore{display:flex;width:100%;justify-content:center;margin-top:8px}
+@media (max-width:760px){
+  html.embex .main{grid-template-columns:minmax(0,1fr)}
+  html.embex .stage-card{display:none!important}
+  html.embex .info-card{grid-column:1!important;grid-row:1!important}
+  html.embex .side{grid-column:1!important;grid-row:2!important}
+}
 </style>
 <script>if(/embed/.test(location.hash)){ document.documentElement.classList.add('embed'); if(/(^|&)ex(&|$)/.test(location.hash.slice(1))) document.documentElement.classList.add('embex'); }</script>
 </head>
@@ -650,6 +678,7 @@ html.embex .save:has(#bSave){position:sticky;bottom:-1px;z-index:6;padding:10px 
         <div class="save" id="saveRow2" style="margin-top:8px"><button type="button" class="btn" id="bCopy" title="Bild in die Zwischenablage kopieren (ohne EXIF)"><svg class="i lg" aria-hidden="true"><use href="#i-copy"/></svg>Nur Bild kopieren</button></div>
         <div class="savestat" id="saveStat" role="status" aria-live="polite" hidden></div>
         <button type="button" class="btn" id="bAll" style="width:100%;margin-top:8px" hidden>Alle Fotos einzeln speichern</button>
+        <button type="button" class="btn small" id="exMore" aria-expanded="false">Weitere Einstellungen</button>
         <p class="muted" style="font-size:11.5px;margin:8px 0 0">Der Knopf schreibt die EXIF-Daten in die Datei, speichert sie und prüft danach, was wirklich drinsteht. „Nur Bild kopieren“ überträgt kein EXIF.</p>
       </div>
 
@@ -1600,7 +1629,7 @@ function render(){
   $('#empty').hidden=has; $('#emptyCard').hidden=has; $('#stageCard').hidden=!has; $('#infoCard').hidden=!has; $('#studio').hidden=!has; $('#toolbar').hidden=!has; $('#exifCard').hidden=!has; $('#fmtbar').hidden=!has; $('#hero').hidden=!has; $('#models').hidden=!has;
   $$('#models .m').forEach(b=>b.disabled=!has);
   [...$$('[data-f]'),$('#preset'),$('#bRand'),$('#nowBtn'),$('#gpsClear'),$('#resetBtn'),$('#bSave'),$('#fileName'),$('#nameStyle')].forEach(el=>el.disabled=!has);
-  $('#bAll').hidden=files.length<2; $('#bAll').classList.toggle('multi',files.length>1); $('#bAll').classList.toggle('accent',files.length>1); if(!busy&&files.length>1) { $('#bAll').textContent=files.length===2?'Beide Fotos speichern':`Alle ${files.length} Fotos speichern`; $('#bAll').title=`Speichert ${files.length} getrennte Dateien, jede mit EXIF-Daten`; } $('#bCopy').disabled=!has;
+  document.documentElement.classList.toggle('exmulti',files.length>1); $('#bAll').hidden=files.length<2; $('#bAll').classList.toggle('multi',files.length>1); $('#bAll').classList.toggle('accent',files.length>1); if(!busy&&files.length>1) { $('#bAll').textContent=files.length===2?'Beide Fotos speichern':`Alle ${files.length} Fotos speichern`; $('#bAll').title=`Speichert ${files.length} getrennte Dateien, jede mit EXIF-Daten`; } $('#bCopy').disabled=!has;
   if (!has) return;
   const f=files[cur];
   $$('[data-f]').forEach(el=>{ el.value=f.vals[el.name]??''; });
@@ -1971,11 +2000,30 @@ if(EMBEX){
           await addFiles([new File([it.blob],it.name||'foto.jpg',{type:'image/jpeg'})]);
           if(files.length>n0){ files[files.length-1].mid=it.id; files[files.length-1].mname=it.name||''; } else skipped.push(it.id); }
         if(skipped.length) try{ window.parent.postMessage({type:'exif-skipped',ids:skipped.slice()},target); }catch(err){}
+        applyMasterPreset(d.preset);
         if(files.length){ wait.hidden=true; cur=0; render(); } else wait.textContent='Diese Fotos können nicht gelesen werden (nur JPEG).';
         const b=document.getElementById('bAll'); if(b) b.textContent='Alle übernehmen & speichern';
       });
+      /* Voreinstellung des Datensatzes: gleiche EXIF-Daten für alle Fotos, auch bei späterem Öffnen */
+      const PKEYS=['make','model','software','lensMake','lensModel','fnumber','focal','focal35','exposure','iso','offset','dateOriginal','lat','lon','alt','artist','copyright','description'];
+      const pickVals=v=>{ const o={}; PKEYS.forEach(k=>{ const x=v&&v[k]; if(x!==undefined&&x!==null&&x!=='') o[k]=(typeof x==='number'||typeof x==='string')?x:String(x); }); return o; };
+      const presetFlags=()=>({ off:[...EXSET.off], nameStyle:$('#nameStyle').value });
+      function applyMasterPreset(P){
+        $('#sameOn').checked=true; $('#allTog').checked=true;
+        if(P&&typeof P==='object'&&P.vals&&typeof P.vals==='object'&&files.length){
+          files.forEach(f=>{ PKEYS.forEach(k=>{ if(P.vals[k]!==undefined) f.vals[k]=P.vals[k]; }); f.nameCustom=null; });
+          const fl=P.flags;
+          if(fl&&typeof fl==='object'){
+            if(Array.isArray(fl.off)){ EXSET.off=new Set(fl.off.filter(x=>typeof x==='string').slice(0,200)); saveExSet(); }
+            if(typeof fl.nameStyle==='string'&&[...$('#nameStyle').options].some(o=>o.value===fl.nameStyle)) $('#nameStyle').value=fl.nameStyle;
+          }
+          render();
+        }
+        else if(files.length) render();
+      }
+      $('#exMore').onclick=()=>{ const on=document.documentElement.classList.toggle('exmore'); $('#exMore').setAttribute('aria-expanded',String(on)); $('#exMore').textContent=on?'Weniger anzeigen':'Weitere Einstellungen'; };
       const sendOne=async f=>{ const name=finalName(f), bytes=await renderFile(f); const ok=checkSaved(bytes,name); if(!ok) throw new Error('In der Datei stehen keine EXIF-Daten'); 
-        window.parent.postMessage({type:'exif-result',action:'save',id:f.mid,src:f.mname||'',blob:new Blob([bytes],{type:'image/jpeg'}),name,w:f.origW,h:f.origH,summary:sumOf(bytes)},target); f.sent=true; return name; };
+        window.parent.postMessage({type:'exif-result',action:'save',id:f.mid,src:f.mname||'',blob:new Blob([bytes],{type:'image/jpeg'}),name,w:f.origW,h:f.origH,summary:sumOf(bytes),vals:pickVals(f.vals),flags:presetFlags()},target); f.sent=true; return name; };
       const advance=()=>{ const nx=files.findIndex(x=>!x.sent); if(nx>=0&&nx!==cur){ cur=nx; render(); } };
       $('#bSave').onclick=()=>{ const f=files[cur]; if(!f||busy||!target) return; busy=true; const btn=$('#bSave'); btn.disabled=true; $('#bSaveTxt').textContent='Wird übernommen …';
         (async()=>{ try{ const name=await sendOne(f); toast('Übernommen: '+name); flashSaved(true); setTimeout(advance,500); }catch(err){ toast('Fehler: '+err.message,true); flashSaved(false); } finally{ busy=false; btn.disabled=false; } })(); };
