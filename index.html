@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="shortcut icon" href="favicon.ico">
-<meta name="build" content="20261217134534">
+<meta name="build" content="20261217135325">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -67,6 +67,9 @@ table.ex tr.same td.arr::before{display:none}
 .strip .th{flex:none;width:46px;height:46px;border-radius:12px;position:relative;border:2px solid transparent;padding:0;background:var(--line);overflow:hidden;transition:.15s;box-shadow:var(--shadow)}
 .strip .th img{width:100%;height:100%;object-fit:cover;display:block}
 .strip .th:hover{transform:translateY(-2px)}
+.strip .th.add{width:auto;padding:0 14px;display:flex;align-items:center;gap:6px;background:var(--field);border:1.5px dashed color-mix(in srgb,var(--muted) 45%,var(--line));color:var(--muted);font-weight:650;font-size:13px;box-shadow:none;white-space:nowrap;cursor:pointer}
+.strip .th.add:hover{color:var(--text);border-color:var(--accent);background:var(--soft)}
+.strip .th.add span{font-size:17px;line-height:1;color:var(--accent)}
 .strip .th.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
 .strip .th .x{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:12px;line-height:18px;padding:0;display:none}
 .strip .th:hover .x{display:block}
@@ -207,6 +210,7 @@ table.ex tr.same td.arr::before{display:none}
  .main{grid-template-columns:clamp(330px,calc(48vh + 65px),500px) minmax(0,1fr)}
  .info-card{grid-column:1/-1;grid-row:2}.side{grid-column:2}.empty-card{grid-column:1/-1}.stage-card{position:static}
  .main:has(#emptyCard:not([hidden])) .side{grid-column:1/-1;grid-row:2}
+ .main>.side{position:static}
 }
 @media (max-width:860px){
  .main,.main.land{grid-template-columns:minmax(0,1fr)}
@@ -622,7 +626,7 @@ html.embed .rs-save{position:sticky;bottom:-1px;z-index:6;margin-top:0;padding:1
         </div>
         <select id="preset" hidden aria-hidden="true" tabindex="-1"><option value="">– Handy wählen –</option></select>
         <label class="check"><input type="checkbox" id="allTog"> Für alle Fotos (Handy, Format, Würfeln)</label>
-        <label class="check same" id="sameLbl" title="Alle geladenen Fotos bekommen genau dieselben EXIF-Daten: Handy, Datum, Uhrzeit, GPS, Belichtung und Format. Jede Änderung gilt sofort für alle."><input type="checkbox" id="sameTog"> <span>Gleiche EXIF-Daten für alle Fotos<small id="sameSub">Handy, Datum, GPS, Belichtung – identisch, jede Datei bleibt getrennt</small></span></label>
+        <label class="check same" id="sameLbl" title="Alle geladenen Fotos bekommen genau dieselben EXIF-Daten: Handy, Datum, Uhrzeit, GPS, Belichtung und Format. Jede Änderung gilt sofort für alle."><input type="checkbox" id="sameOn" checked> <span>Gleiche EXIF-Daten für alle Fotos<small id="sameSub">Handy, Datum, GPS, Belichtung – identisch, jede Datei bleibt getrennt</small></span></label>
         <div class="qrow"><button type="button" class="fc qs on" id="qDate" aria-pressed="true" title="Datum und Uhrzeit in die Datei schreiben"><span class="fl">Datum &amp; Zeit</span><i class="sw" aria-hidden="true"></i></button><button type="button" class="fc qs on" id="qGps" aria-pressed="true" title="GPS-Daten in die Datei schreiben"><span class="fl">GPS-Daten</span><i class="sw" aria-hidden="true"></i></button></div>
         <div class="fnbox"><label for="fileName">Dateiname beim Speichern</label>
           <div class="fnrow"><input id="fileName" type="text" autocomplete="off" spellcheck="false" aria-label="Dateiname"><span class="fnext" id="fileExt">.jpg</span></div>
@@ -1237,7 +1241,7 @@ const toLocal=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T
 function setNow(v,d){ d=d||new Date(); v.dateOriginal=toLocal(d); const o=-d.getTimezoneOffset(); v.offset=(o>=0?'+':'-')+pad(Math.floor(Math.abs(o)/60))+':'+pad(Math.abs(o)%60); }
 function toast(msg,err){ const t=$('#toast'); t.textContent=msg; t.style.background=err?'var(--warn)':''; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2600); }
 const allMode=()=>$('#allTog').checked;
-const sameMode=()=>$('#sameTog').checked;
+const sameMode=()=>$('#sameOn').checked;
 /* „Gleiche EXIF-Daten“: die Werte des gerade gewählten Fotos gelten für alle; Ausschnitt, Drehung und Dateiname bleiben je Foto eigen */
 const cloneVals=v=>{ try{ return structuredClone(v); }catch(e){ return JSON.parse(JSON.stringify(v)); } };
 function syncSame(){ if(!sameMode()||files.length<2||cur<0||!files[cur]) return; const src=files[cur];
@@ -1261,7 +1265,7 @@ CITIES.forEach((c,i)=>{ const o=document.createElement('option'); o.value='city:
 { const t=new Date(), f=new Date(+t-730*864e5), ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; $('#rFrom').value=ds(f); $('#rTo').value=ds(t); }
 
 // Einstellungen merken
-const PREF_IDS=['fillMode','rDev','rExp','rGps','rDate','rSeries','rLoc','rBrand','fmtOn','fRotate','nowOnLoad','stripXmp','stripAll','allTog','sameTog','nameStyle'];
+const PREF_IDS=['fillMode','rDev','rExp','rGps','rDate','rSeries','rLoc','rBrand','fmtOn','fRotate','nowOnLoad','stripXmp','stripAll','allTog','sameOn','nameStyle'];
 function savePrefs(){ try{ const p={plat:plat.get()}; PREF_IDS.forEach(id=>{ const el=$('#'+id); p[id]=el.type==='checkbox'?el.checked:el.value; }); localStorage.setItem('exifEditorPrefs2',JSON.stringify(p)); }catch(e){} }
 try{ const p=JSON.parse(localStorage.getItem('exifEditorPrefs2')||'null'); if(p){ if(p.plat) plat.set(p.plat); PREF_IDS.forEach(id=>{ if(id in p){ const el=$('#'+id); if(el.type==='checkbox') el.checked=!!p[id]; else el.value=p[id]; } }); } }catch(e){}
 function syncOpts(){ filterModels(); $('#brandWrap').style.visibility=plat.get()==='ios'?'hidden':'visible'; $('#rFrom').disabled=$('#rTo').disabled=!$('#rDate').checked; savePrefs(); }
@@ -1565,11 +1569,12 @@ const fmtDate=s=>{ if(!s) return ''; const d=new Date(s); return isNaN(d)?'':d.t
 function nearCity(v){ if(!nz(v.lat)||!nz(v.lon)) return null; const la=numv(v.lat), lo=numv(v.lon); let best=null, bd=1e9;
   for(const c of CITIES){ const d=Math.hypot((lo-c.lon)*111.32*Math.cos(la*Math.PI/180),(la-c.lat)*111.32); if(d<bd){bd=d;best=c;} } return bd<=Math.max(15,best.r*2)?''+best.n:''+la.toFixed(4)+', '+lo.toFixed(4); }
 function renderStrip(){
-  const st=$('#strip'); st.querySelectorAll('.th').forEach(n=>n.remove()); st.hidden=files.length<2;
+  const st=$('#strip'); st.querySelectorAll('.th').forEach(n=>n.remove()); st.hidden=files.length<1;
   files.forEach((f,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='th'+(i===cur?' sel':''); b.title=f.name;
     b.innerHTML='<img alt=""><span class="x" role="button" aria-label="Entfernen">×</span>'; b.querySelector('img').src=f.url; b.querySelector('img').style.transform=(f.rot||f.ang)?`rotate(${f.rot*90+(f.ang||0)}deg)`:'';
     b.onclick=e=>{ if(e.target.classList.contains('x')){ URL.revokeObjectURL(f.url); files.splice(i,1); if(cur>=files.length) cur=files.length-1; render(); return; } cur=i; render(); };
     st.appendChild(b); });
+  { const a=document.createElement('button'); a.type='button'; a.className='th add'; a.title='Weiteres Foto hinzufügen'; a.innerHTML='<span aria-hidden="true">＋</span> '+(files.length>1?'Mehr':'Weiteres Foto'); a.onclick=()=>$('#fileIn').click(); st.appendChild(a); }
   st.querySelector('.th.sel')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function render(){
@@ -1579,7 +1584,7 @@ function render(){
   $('#empty').hidden=has; $('#emptyCard').hidden=has; $('#stageCard').hidden=!has; $('#infoCard').hidden=!has; $('#studio').hidden=!has; $('#toolbar').hidden=!has; $('#exifCard').hidden=!has; $('#fmtbar').hidden=!has; $('#hero').hidden=!has; $('#models').hidden=!has;
   $$('#models .m').forEach(b=>b.disabled=!has);
   [...$$('[data-f]'),$('#preset'),$('#bRand'),$('#nowBtn'),$('#gpsClear'),$('#resetBtn'),$('#bSave'),$('#fileName'),$('#nameStyle')].forEach(el=>el.disabled=!has);
-  $('#bAll').hidden=files.length<2; $('#bAll').classList.toggle('multi',files.length>1); $('#bAll').classList.toggle('accent',files.length>1); if(!busy&&files.length>1) $('#bAll').textContent=files.length===2?'Beide Fotos speichern (2 getrennte Dateien)':`Alle ${files.length} Fotos speichern (getrennte Dateien)`; $('#bCopy').disabled=!has;
+  $('#bAll').hidden=files.length<2; $('#bAll').classList.toggle('multi',files.length>1); $('#bAll').classList.toggle('accent',files.length>1); if(!busy&&files.length>1) { $('#bAll').textContent=files.length===2?'Beide Fotos speichern':`Alle ${files.length} Fotos speichern`; $('#bAll').title=`Speichert ${files.length} getrennte Dateien, jede mit EXIF-Daten`; } $('#bCopy').disabled=!has;
   if (!has) return;
   const f=files[cur];
   $$('[data-f]').forEach(el=>{ el.value=f.vals[el.name]??''; });
@@ -1727,7 +1732,7 @@ function doRandom(){
   T.forEach(f=>clean(f.vals)); render(); toast(`Serie mit ${T.length} Fotos: ${[first.preset?.n,first.city?.n].filter(Boolean).join(' · ')}`);
 }
 $('#bRand').onclick=()=>{ if(files.length) doRandom(); };
-$('#sameTog').addEventListener('change',()=>{ if(!files.length) return; if(sameMode()&&files.length>1){ render(); toast(`Alle ${files.length} Fotos haben jetzt dieselben EXIF-Daten`); } else if(files.length>1) toast('Fotos wieder einzeln bearbeitbar'); });
+$('#sameOn').addEventListener('change',()=>{ if(!files.length) return; if(sameMode()&&files.length>1){ render(); toast(`Alle ${files.length} Fotos haben jetzt dieselben EXIF-Daten`); } else if(files.length>1) toast('Fotos wieder einzeln bearbeitbar'); });
 
 /* ---------- Speichern ---------- */
 const mkCanvas=(w,h)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; };
