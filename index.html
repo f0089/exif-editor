@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="shortcut icon" href="favicon.ico">
-<meta name="build" content="20261217222141">
+<meta name="build" content="20261218155019">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -2028,6 +2028,8 @@ if(EMBEX){
       const presetFlags=()=>({ off:[...EXSET.off], nameStyle:$('#nameStyle').value });
       function applyMasterPreset(P){
         $('#sameOn').checked=true; $('#allTog').checked=true;
+        /* Ohne gespeicherte Voreinstellung: GPS-Daten standardmäßig aus (wird nicht dauerhaft gespeichert) */
+        if(!(P&&P.flags&&Array.isArray(P.flags.off))) EXSET.off=new Set(QGPS);
         if(P&&typeof P==='object'&&P.vals&&typeof P.vals==='object'&&files.length){
           files.forEach(f=>{ PKEYS.forEach(k=>{ if(P.vals[k]!==undefined) f.vals[k]=P.vals[k]; }); f.nameCustom=null; });
           const fl=P.flags;
