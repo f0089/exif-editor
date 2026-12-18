@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="shortcut icon" href="favicon.ico">
-<meta name="build" content="20261218155019">
+<meta name="build" content="20261218173759">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -530,7 +530,7 @@ html.embex .spec .sp b{font-size:14px}
 html.embex .spec .sp .ico{width:22px;height:22px;border-radius:7px}
 html.embex .spec .sp .ico .i{width:12px;height:12px}
 html.embex .side h3{margin:0 0 8px}
-html.embex .side label.check:has(#allTog),html.embex #sameLbl,html.embex #nameStyle,html.embex .side>div:has(.save)>p.muted{display:none!important}
+html.embex .side label.check:has(#allTog),html.embex #sameLbl,html.embex .side>div:has(.save)>p.muted{display:none!important}
 html.embex:not(.exmore) .side>div:nth-of-type(n+3),html.embex:not(.exmore) .side>details,html.embex:not(.exmore) #exifCard{display:none!important}
 html.embex.exmulti #bSave{display:none!important}
 #exMore{display:none}
@@ -2028,6 +2028,7 @@ if(EMBEX){
       const presetFlags=()=>({ off:[...EXSET.off], nameStyle:$('#nameStyle').value });
       function applyMasterPreset(P){
         $('#sameOn').checked=true; $('#allTog').checked=true;
+        $('#nameStyle').value='cam'; /* Standard: Dateiname wie die Handy-Kamera */
         /* Ohne gespeicherte Voreinstellung: GPS-Daten standardmäßig aus (wird nicht dauerhaft gespeichert) */
         if(!(P&&P.flags&&Array.isArray(P.flags.off))) EXSET.off=new Set(QGPS);
         if(P&&typeof P==='object'&&P.vals&&typeof P.vals==='object'&&files.length){
